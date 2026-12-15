@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TARGET=${1:?Usage: build-jni.sh <target> <output directory>}
 OUT=${2:?Usage: build-jni.sh <target> <output directory>}
 case "$TARGET" in
-    macosArm64|macosX64|linuxX64|linuxArm64|mingwX64|androidNativeArm64|androidNativeX64) ;;
+    macosArm64|linuxX64|linuxArm64|mingwX64|androidNativeArm64|androidNativeX64) ;;
     *) echo "No JNI library for $TARGET" >&2; exit 1 ;;
 esac
 BASE="$ROOT/build/openssl/$TARGET"
@@ -30,8 +30,8 @@ DEST="$OUT"
 OUT=$(mktemp -d "$DEST/.jni.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
 case "$TARGET" in
-    macosArm64|macosX64)
-        [[ "$TARGET" == macosArm64 ]] && ARCH=arm64 || ARCH=x86_64
+    macosArm64)
+        ARCH=arm64
         xcrun --sdk macosx clang -arch "$ARCH" -mmacosx-version-min=11.0 "${CFLAGS[@]}" "${INC[@]}" -I"$JDK/include/darwin" \
             -shared -Wl,-exported_symbol,'_Java_*' -Wl,-dead_strip \
             "$SRC" "$PREFIX/lib/libssl.a" "$PREFIX/lib/libcrypto.a" -o "$OUT/libneton_openssl.dylib"
@@ -46,9 +46,8 @@ case "$TARGET" in
         fi
         case "$(uname -s):$(uname -m)" in
             Darwin:arm64) LLVM=llvm-21-aarch64-macos-essentials-97 ;;
-            Darwin:x86_64) LLVM=llvm-21-x86_64-macos-essentials-83 ;;
             Linux:x86_64) LLVM=llvm-21-x86_64-linux-essentials-116 ;;
-            *) echo "Linux targets need the Kotlin 2.4.20 macOS or Linux x64 toolchain" >&2; exit 1 ;;
+            *) echo "Linux targets need the Kotlin 2.5.0 macOS or Linux x64 toolchain" >&2; exit 1 ;;
         esac
         BIN="$DATA/dependencies/$LLVM/bin"
         [[ -x "$BIN/clang" ]] || BIN="$DATA/dependencies/${LLVM/essentials/dev}/bin"

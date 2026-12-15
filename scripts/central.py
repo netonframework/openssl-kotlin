@@ -34,7 +34,7 @@ def bundle():
     files = sorted(p for p in staging.glob(f'com/netonstream/*/{version}/*')
                    if p.suffix in ('.pom', '.module', '.jar', '.klib', '.aar', '.json'))
     coordinates = {p.parent.parent.name for p in files}
-    targets = ('macosarm64', 'macosx64', 'linuxx64', 'linuxarm64',
+    targets = ('macosarm64', 'linuxx64', 'linuxarm64',
                'iosarm64', 'iossimulatorarm64', 'iosx64', 'mingwx64',
                'androidnativearm64', 'androidnativex64')
     # Native klibs per target, the JVM jar (desktop JNI libraries inside) and the Android AAR (NDK JNI libraries).

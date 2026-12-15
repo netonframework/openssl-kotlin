@@ -140,6 +140,7 @@ internal object NativeLibrary {
             "aarch64", "arm64" -> "arm64"
             else -> throw UnsatisfiedLinkError("libneton_openssl: unsupported architecture '$arch'")
         }
+        if (o == "macos" && a != "arm64") throw UnsatisfiedLinkError("libneton_openssl: macOS requires Apple Silicon")
         return "$o-$a"
     }
 

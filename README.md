@@ -5,7 +5,7 @@ Published coordinate: `com.netonstream:openssl:4.1.0-1` (OpenSSL 4.1.0 with a wr
 See [VALIDATION.md](VALIDATION.md) for platform coverage and downstream compatibility results.
 Windows Kotlin/Native consumers must use the `4.1.0-1` repair: the published `4.1.0`
 static archive has a MinGW CRT link incompatibility. JVM/JNI is unaffected by that link error.
-Kotlin compiler: **2.4.20** (no lower version is accepted by the build). Minimum supported OpenSSL line: **4.0.x**, no 3.x compatibility.
+Kotlin compiler: **2.5.0** (no lower version is accepted by the build). Minimum supported OpenSSL line: **4.0.x**, no 3.x compatibility.
 
 ## Scope
 
@@ -34,14 +34,12 @@ Requirements: JDK 17+, Perl, make, curl; Xcode for Apple targets. macOS host bui
 
 ```sh
 ./gradlew :openssl:macosArm64Test
-# Intel host:
-./gradlew -PnativeTargets=macosX64 :openssl:macosX64Test
 ```
 
 All supported Native variants are declared by default, including in `includeBuild` consumers.
 Requesting a specific compile/link/test task builds only its required targets; merely declaring
 foreign variants does not build their OpenSSL libraries. JNI still defaults to the host platform.
-Use `-PnativeTargets=macosArm64,macosX64` to restrict variants, or `-PnativeTargets=none` for JVM-only
+Use `-PnativeTargets=macosArm64` to restrict variants, or `-PnativeTargets=none` for JVM-only
 work. Aggregate tasks such as `build` or `publishToMavenLocal` can request many targets: restrict
 `nativeTargets` for host-only development. Each target has
 separate source, generated headers and output directories under `build/openssl/<target>`.
@@ -56,12 +54,12 @@ An independent composite consumer can cross-link Linux x64 from macOS without an
 The target compiler/sysroot is still required. This produces a Linux executable; running it
 requires Linux. `includeBuild` selects source variants, not previously published Maven artifacts.
 
-Linux builds use the **Kotlin/Native 2.4.20 LLVM and sysroot**, including for cross compilation
+Linux builds use the **Kotlin/Native 2.5.0 LLVM and sysroot**, including for cross compilation
 from macOS. Bootstrap dependencies once (adjust KONAN_HOME for your host):
 
 ```sh
 ./gradlew :openssl:downloadKotlinNativeDistribution
-export KONAN_HOME="$HOME/.konan/kotlin-native-prebuilt-linux-x86_64-2.4.20"
+export KONAN_HOME="$HOME/.konan/kotlin-native-prebuilt-linux-x86_64-2.5.0"
 "$KONAN_HOME/bin/konanc" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap
 ./gradlew -PnativeTargets=linuxX64 :openssl:linuxX64Test
 # Cross build: bootstrap linux_arm64 instead, then use :openssl:linkDebugTestLinuxArm64.
@@ -71,7 +69,7 @@ Target configuration (not a claim of runtime validation):
 
 | Target | Build prerequisites | Validation |
 |---|---|---|
-| macosArm64 / macosX64 | Xcode | Native host tests; cross link on other architecture |
+| macosArm64 | Xcode | Native host tests |
 | linuxX64 / linuxArm64 | K/N LLVM + target sysroot | Host test or cross link; see validation report |
 | iosArm64 / iosSimulatorArm64 / iosX64 | Xcode + matching SDK | Library/test link; device validation separate |
 | mingwX64 | macOS/Linux + x86_64-w64-mingw32 toolchain | Cross link; Windows runtime validation separate |

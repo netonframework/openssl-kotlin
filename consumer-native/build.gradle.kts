@@ -1,4 +1,4 @@
-plugins { kotlin("multiplatform") version "2.4.20" }
+plugins { kotlin("multiplatform") version "2.5.0" }
 
 kotlin {
     mingwX64()

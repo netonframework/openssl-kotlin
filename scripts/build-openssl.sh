@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TARGET=${1:?Usage: build-openssl.sh <Kotlin Native target>}
 case "$TARGET" in
-    macosArm64|macosX64|iosArm64|iosSimulatorArm64|iosX64|linuxX64|linuxArm64|mingwX64|androidNativeArm64|androidNativeX64) ;;
+    macosArm64|iosArm64|iosSimulatorArm64|iosX64|linuxX64|linuxArm64|mingwX64|androidNativeArm64|androidNativeX64) ;;
     *) echo "Unsupported target: $TARGET" >&2; exit 1 ;;
 esac
 BASE="$ROOT/build/openssl/$TARGET"
@@ -34,11 +34,10 @@ fi
 FLAGS=(no-shared no-module no-tests no-legacy -fPIC --libdir=lib "--prefix=$PREFIX" "--openssldir=$PREFIX/ssl")
 SOURCE_PATCH=
 case "$TARGET" in
-    macosArm64|macosX64|iosArm64|iosSimulatorArm64|iosX64)
+    macosArm64|iosArm64|iosSimulatorArm64|iosX64)
         [[ "$(uname -s)" == Darwin ]] || { echo "Apple targets require Xcode" >&2; exit 1; }
         case "$TARGET" in
             macosArm64) CONFIG=darwin64-arm64-cc; SDK=macosx; FLAGS+=(-mmacosx-version-min=11.0) ;;
-            macosX64) CONFIG=darwin64-x86_64-cc; SDK=macosx; FLAGS+=(-mmacosx-version-min=11.0) ;;
             iosArm64) CONFIG=ios64-cross; SDK=iphoneos; FLAGS+=(-mios-version-min=14.0) ;;
             iosSimulatorArm64) CONFIG=iossimulator-arm64-xcrun; SDK=iphonesimulator; FLAGS+=(-mios-simulator-version-min=14.0) ;;
             iosX64) CONFIG=iossimulator-x86_64-xcrun; SDK=iphonesimulator; FLAGS+=(-mios-simulator-version-min=14.0) ;;
@@ -57,12 +56,11 @@ case "$TARGET" in
             CONFIG=linux-aarch64; TRIPLE=aarch64-unknown-linux-gnu
             TOOLCHAIN=aarch64-unknown-linux-gnu-gcc-8.3.0-glibc-2.25-kernel-4.9-2
         fi
-        # Match Kotlin 2.4.20's libc baseline, not the host distribution's libc (same LLVM 21 and sysroots as 2.4.0).
+        # Match Kotlin 2.5.0's libc baseline, not the host distribution's libc (same LLVM 21 and sysroots as 2.4.0).
         case "$(uname -s):$(uname -m)" in
             Darwin:arm64) LLVM=llvm-21-aarch64-macos-essentials-97 ;;
-            Darwin:x86_64) LLVM=llvm-21-x86_64-macos-essentials-83 ;;
             Linux:x86_64) LLVM=llvm-21-x86_64-linux-essentials-116 ;;
-            *) echo "Linux targets need the Kotlin 2.4.20 macOS or Linux x64 toolchain" >&2; exit 1 ;;
+            *) echo "Linux targets need the Kotlin 2.5.0 macOS or Linux x64 toolchain" >&2; exit 1 ;;
         esac
         BIN="$DATA/dependencies/$LLVM/bin"
         if [[ ! -x "$BIN/clang" ]]; then BIN="$DATA/dependencies/${LLVM/essentials/dev}/bin"; fi

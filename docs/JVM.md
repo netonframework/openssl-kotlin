@@ -37,7 +37,7 @@ written from quic's current use (quic SPEC §4's 12 capabilities) before it is m
 ## Packaging
 
 - Desktop: `openssl-jvm` jar with `META-INF/native/<os>-<arch>/libneton_openssl.{so,dylib}` / `neton_openssl.dll` for
-  linux-x64, linux-arm64, macos-arm64, macos-x64, windows-x64; extracted to a per-process directory and loaded once.
+  linux-x64, linux-arm64, macos-arm64, windows-x64; extracted to a per-process directory and loaded once.
   All five are cross-built on one macOS host (`-PjniPlatforms=all`): Linux with the Kotlin/Native toolchain and
   sysroots (the native targets' glibc baseline), Windows with MinGW-w64 (UCRT, Windows 10+; only the `Java_*`
   functions exported). jni_md.h for a platform whose JDK is not the build JDK comes from `src/jvmNative/jni_md/`.

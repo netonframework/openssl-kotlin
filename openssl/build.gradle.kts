@@ -10,12 +10,12 @@ plugins {
 // The host's Kotlin/Native target; null on Windows, where only the JVM target builds (OpenSSL itself is cross-built for
 // mingwX64 on macOS or Linux, and Windows JVM checks use -PjniPrebuilt).
 val host = when {
-    System.getProperty("os.name") == "Mac OS X" -> if (System.getProperty("os.arch") == "aarch64") "macosArm64" else "macosX64"
+    System.getProperty("os.name") == "Mac OS X" -> if (System.getProperty("os.arch") == "aarch64") "macosArm64" else error("macOS requires Apple Silicon")
     System.getProperty("os.name") == "Linux" -> if (System.getProperty("os.arch") == "aarch64") "linuxArm64" else "linuxX64"
     System.getProperty("os.name").startsWith("Windows") -> null
     else -> error("Build on macOS, Linux or (JVM only) Windows")
 }
-val supported = setOf("macosArm64", "macosX64", "linuxX64", "linuxArm64", "iosArm64", "iosSimulatorArm64", "iosX64", "mingwX64", "androidNativeArm64", "androidNativeX64")
+val supported = setOf("macosArm64", "linuxX64", "linuxArm64", "iosArm64", "iosSimulatorArm64", "iosX64", "mingwX64", "androidNativeArm64", "androidNativeX64")
 // Composite consumers need foreign variants before Gradle can select their compile/link tasks.
 // Declaring a target does not execute its lazy OpenSSL build or cinterop tasks.
 val selected = providers.gradleProperty("nativeTargets").orElse("all").get().let {
@@ -26,7 +26,7 @@ require(supported.containsAll(selected)) { "Unknown nativeTargets: $selected" }
 // The JVM jar's JNI libraries (docs/JVM.md), META-INF/native/<os>-<arch>/: by default the host's only, built from its
 // OpenSSL archives; -PjniPlatforms=all (or a list of the targets below) cross-builds them all, as a release does, and
 // -PjniPrebuilt=<dir> (relative to openssl/) takes an already assembled META-INF/native tree instead (CI tests the released binaries that way).
-val desktopJni = mapOf("macosArm64" to "macos-arm64", "macosX64" to "macos-x64", "linuxX64" to "linux-x64",
+val desktopJni = mapOf("macosArm64" to "macos-arm64", "linuxX64" to "linux-x64",
     "linuxArm64" to "linux-arm64", "mingwX64" to "windows-x64")
 val jniTargets = providers.gradleProperty("jniPlatforms").orNull?.let {
     if (it == "all") desktopJni.keys else it.split(',').map(String::trim).toSet()
@@ -78,7 +78,6 @@ kotlin {
         compilations.configureEach { allKotlinSourceSets.forAll { it.languageSettings.languageVersion = "2.2" } }
     }
     if ("macosArm64" in selected) macosArm64()
-    if ("macosX64" in selected) macosX64()
     if ("linuxX64" in selected) linuxX64()
     if ("linuxArm64" in selected) linuxArm64()
     if ("iosArm64" in selected) iosArm64()
@@ -168,7 +167,7 @@ tasks.register<Zip>("androidNativesAar") {
 // and built for the architecture its directory names (ELF e_machine, Mach-O CPU type, PE machine). Development builds
 // and mavenLocal are unaffected by this gate.
 val desktopLibraries = mapOf(
-    "macos-arm64/libneton_openssl.dylib" to "mach-o arm64", "macos-x64/libneton_openssl.dylib" to "mach-o x86_64",
+    "macos-arm64/libneton_openssl.dylib" to "mach-o arm64",
     "linux-x64/libneton_openssl.so" to "elf x86_64", "linux-arm64/libneton_openssl.so" to "elf aarch64",
     "windows-x64/neton_openssl.dll" to "pe x86_64",
 )

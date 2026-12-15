@@ -24,7 +24,7 @@ jobs:
         run: |
           ./gradlew :openssl:downloadKotlinNativeDistribution --console=plain
           if [ "$(uname -s)" = Darwin ]; then HOST=macos-aarch64; else HOST=linux-x86_64; fi
-          "$HOME/.konan/kotlin-native-prebuilt-$HOST-2.4.20/bin/konanc" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap
+          "$HOME/.konan/kotlin-native-prebuilt-$HOST-2.5.0/bin/konanc" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap
       - name: Link independent includeBuild consumer without nativeTargets
         run: ./gradlew -p consumer-composite linkReleaseExecutableLinuxX64 --console=plain
       - name: Check foreign SDKs and JNI were not built
@@ -51,17 +51,17 @@ jobs:
           java-version: '17'
       - name: Test native host
         run: |
-          if [ "$(uname -m)" = arm64 ]; then TARGET=macosArm64; else TARGET=macosX64; fi
+          TARGET=macosArm64
           ./gradlew -PnativeTargets=$TARGET :openssl:${TARGET}Test --console=plain
       - name: Test JVM (JNI library from this host's OpenSSL, docs/JVM.md)
         run: |
-          if [ "$(uname -m)" = arm64 ]; then TARGET=macosArm64; else TARGET=macosX64; fi
+          TARGET=macosArm64
           ./gradlew -PnativeTargets=$TARGET :openssl:jvmTest --console=plain
       - name: Validate external Maven consumer
         run: |
-          if [ "$(uname -m)" = arm64 ]; then TARGET=macosArm64; else TARGET=macosX64; fi
+          TARGET=macosArm64
           ./gradlew -PnativeTargets=$TARGET :openssl:publishToMavenLocal -PandroidNatives=false --console=plain
-          if [ "$TARGET" = macosArm64 ]; then TASK=MacosArm64; else TASK=MacosX64; fi
+          TASK=MacosArm64
           ./gradlew -p smoke runReleaseExecutable$TASK --console=plain
       - uses: actions/upload-artifact@v4
         if: always()
@@ -82,7 +82,7 @@ jobs:
       - name: Bootstrap matching Kotlin compiler and sysroot
         run: |
           ./gradlew :openssl:downloadKotlinNativeDistribution
-          "$HOME/.konan/kotlin-native-prebuilt-linux-x86_64-2.4.20/bin/konanc" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap
+          "$HOME/.konan/kotlin-native-prebuilt-linux-x86_64-2.5.0/bin/konanc" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap
       - name: Test Linux x64
         run: ./gradlew -PnativeTargets=linuxX64 :openssl:linuxX64Test --console=plain
       - name: Test JVM (JNI library from the Linux x64 OpenSSL, docs/JVM.md)
@@ -117,7 +117,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" > /dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
           ./gradlew :openssl:downloadKotlinNativeDistribution --console=plain
-          KONANC="$HOME/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.20/bin/konanc"
+          KONANC="$HOME/.konan/kotlin-native-prebuilt-macos-aarch64-2.5.0/bin/konanc"
           "$KONANC" scripts/bootstrap.kt -target linux_x64 -produce library -o build/bootstrap-x64
           "$KONANC" scripts/bootstrap.kt -target linux_arm64 -produce library -o build/bootstrap-arm64
       - name: Publish the candidate (release gate included)
@@ -133,7 +133,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm, windows-latest]
+        os: [macos-15, ubuntu-24.04, ubuntu-24.04-arm, windows-latest]
         jdk: ['8', '21']
     runs-on: ${{ matrix.os }}
     defaults:
