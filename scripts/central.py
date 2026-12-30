@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import zipfile
+import runpy
 import urllib.request
 import urllib.parse
 import uuid
@@ -28,7 +29,7 @@ def properties(path):
     return result
 
 
-def bundle():
+def bundle(*, require_quota=False):
     version = properties(ROOT / 'gradle.properties')['version']
     staging = ROOT / 'build/staging-repo'
     files = sorted(p for p in staging.glob(f'com/netonstream/*/{version}/*')
@@ -49,9 +50,12 @@ def bundle():
                 data = item.read_bytes()
                 name = str(item.relative_to(staging))
                 archive.writestr(name, data)
+                if item.suffix == ".asc":
+                    continue
                 for algorithm in ('md5', 'sha1', 'sha256', 'sha512'):
                     archive.writestr(name + '.' + algorithm, hashlib.new(algorithm, data).hexdigest())
     print(f'{output}: {len(coordinates)} coordinates, {len(files)} signed artifacts')
+    runpy.run_path(str(Path(__file__).with_name("central_quota.py")))["check"]([output], required=require_quota)
     return output
 
 
@@ -71,7 +75,7 @@ def main():
     token = base64.b64encode(f'{username}:{password}'.encode()).decode()
     headers = {'Authorization': 'Bearer ' + token}
     if args.action == 'upload':
-        output = bundle()
+        output = bundle(require_quota=True)
         receipt = output.with_suffix('.deployment-id')
         if receipt.exists():
             raise SystemExit(f'Already uploaded; inspect {receipt.name} before retrying')
